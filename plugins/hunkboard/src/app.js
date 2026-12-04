@@ -54,6 +54,7 @@
     fileFilter: '',
     onlyUnresolved: false,
     collapsed: new Map(),
+    focusCollapsed: false,
     expanded: new Set(),
     treeClosed: new Set(),
     sidebarShown: (read(sidebarKey()) ||
@@ -67,7 +68,7 @@
       state.focusMode = window.innerWidth < 768 ? 'inline' : 'split';
     }
     state.focus = focus;
-    if (focus) state.collapsed.set(focus, false);
+    state.focusCollapsed = false;
     state.selection = null;
     if (state.diff) {
       const sidebarScroll = root.querySelector('.sidebar')?.scrollTop ?? 0;
@@ -786,7 +787,7 @@
     checkbox.addEventListener('change', () => {
       write(viewedKey(dataBase, file.path, fileContentHash(file)), viewed ? '0' : '1');
       state.collapsed.set(file.path, !viewed);
-      renderAfterToggle(file.path, !viewed);
+      renderAfterToggle(file.path, !state.focus && !viewed);
     });
     tick.append(checkbox, el('span', 'viewed-label', 'Viewed'));
     tick.setAttribute('aria-pressed', String(viewed));
@@ -945,7 +946,7 @@
             write(viewedKey(dataBase, file.path, fileContentHash(file)), viewed ? '0' : '1');
             state.collapsed.set(file.path, !viewed);
           }
-          renderAfterToggle(directory.path, !viewed);
+          renderAfterToggle(directory.path, !state.focus && !viewed);
         }, 'tree-viewed');
         tick.setAttribute('role', 'checkbox');
         tick.setAttribute('aria-checked', viewed ? 'true' : reviewed ? 'mixed' : 'false');
@@ -979,7 +980,7 @@
         const tick = button('', () => {
           write(viewedKey(dataBase, file.path, fileContentHash(file)), viewed ? '0' : '1');
           state.collapsed.set(file.path, !viewed);
-          renderAfterToggle(file.path, !viewed);
+          renderAfterToggle(file.path, !state.focus && !viewed);
         }, 'tree-viewed');
         tick.setAttribute('role', 'checkbox');
         tick.setAttribute('aria-checked', String(viewed));
@@ -1244,9 +1245,13 @@
       section.id = `file-${index}`;
       section.dataset.path = file.path;
       const header = el('div', 'file-header');
-      const collapsed = state.collapsed.get(file.path) ?? (!state.focus && isReviewed(file));
+      const collapsed = state.focus ? state.focusCollapsed : (state.collapsed.get(file.path) ?? isReviewed(file));
+      const setCollapsed = (value) => {
+        if (state.focus) state.focusCollapsed = value;
+        else state.collapsed.set(file.path, value);
+      };
       const toggle = button('', () => {
-        state.collapsed.set(file.path, !collapsed);
+        setCollapsed(!collapsed);
         renderAfterToggle(file.path, !collapsed);
       }, 'file-toggle');
       const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1305,7 +1310,7 @@
       const count = all.filter((thread) => thread.filePath === file.path).length;
       const comments = button('', () => {
         if (collapsed) {
-          state.collapsed.set(file.path, false);
+          setCollapsed(false);
           render();
         }
         clearSelection();
