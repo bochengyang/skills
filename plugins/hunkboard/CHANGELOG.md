@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/bochengyang/skills/compare/hunkboard-v0.1.5...hunkboard-v0.1.6) (2026-12-04)
+
+
+### Bug Fixes
+
+* **viewer:** keep the open file open when marking it viewed ([5038bb5](https://github.com/bochengyang/skills/commit/5038bb59f430353620a80d4a2f16564b55c72191))
+
 ## [0.1.5](https://github.com/bochengyang/skills/compare/hunkboard-v0.1.4...hunkboard-v0.1.5) (2026-11-01)
 
 
