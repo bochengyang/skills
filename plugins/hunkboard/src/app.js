@@ -1050,12 +1050,17 @@
     changeNavigation?.positionRuler();
     changeNavigation?.sync();
   });
-  function addChangeNavigation(whole, code, clip, main) {
+  const layoutObserver = new ResizeObserver(() => changeNavigation?.positionRuler());
+  function addChangeNavigation(whole, code, section, main) {
     const blocks = changeBlocks(whole);
     const rows = [...code.querySelectorAll('.code-row')];
     const rowFor = (line) => rows.find((row) => line.type === 'del'
       ? Number(row.dataset.old) === line.oldLine : Number(row.dataset.new) === line.newLine);
     const targets = blocks.map((block) => rowFor(whole[block.start]));
+    const lastRows = blocks.map((block) => {
+      const next = whole[block.end + 1];
+      return next ? rows[rows.indexOf(rowFor(next)) - 1] : rows.at(-1);
+    });
     const nav = el('div', 'change-nav');
     const bar = main.querySelector('.focus-bar');
     const header = main.querySelector('.file-header');
@@ -1092,20 +1097,29 @@
     nav.append(previous, el('span', '', `${blocks.length} change${blocks.length === 1 ? '' : 's'}`), next);
     bar.append(nav);
     const ruler = el('div', 'change-ruler');
+    // Same scale as the page scrollbar: a row's share of the page height is its share of the ruler.
     const positionRuler = () => {
-      ruler.style.left = `${clip.getBoundingClientRect().right - 10}px`;
+      const pageHeight = document.documentElement.scrollHeight;
+      const spans = targets.map((row, index) => {
+        const { top } = row.getBoundingClientRect();
+        const { bottom } = lastRows[index].getBoundingClientRect();
+        return { top: top + window.scrollY, height: bottom - top };
+      });
+      spans.forEach(({ top, height }, index) => {
+        const mark = ruler.children[index];
+        mark.style.top = `${top / pageHeight * 100}%`;
+        mark.style.height = `${height / pageHeight * 100}%`;
+      });
     };
     blocks.forEach((block, index) => {
       const mark = button('', () => jump(index), `change-ruler-mark ${block.kind}`);
       mark.setAttribute('aria-label', `Go to change ${index + 1}`);
-      mark.style.top = `${block.start / whole.length * 100}%`;
-      mark.style.height = `${(block.end - block.start + 1) / whole.length * 100}%`;
       ruler.append(mark);
     });
-    clip.classList.add('has-change-ruler');
-    clip.append(ruler);
-    positionRuler();
+    section.append(ruler);
     changeNavigation = { step, sync, positionRuler };
+    layoutObserver.observe(document.body);
+    layoutObserver.observe(section);
     requestAnimationFrame(() => {
       if (!code.isConnected) return;
       if (landedFile !== state.focus) {
@@ -1119,6 +1133,7 @@
   }
   function render() {
     changeNavigation = null;
+    layoutObserver.disconnect();
     if (!state.focus) landedFile = null;
     dismissTextSelection();
     for (const child of [...root.children]) {
@@ -1342,7 +1357,7 @@
       section.append(clip);
       if (whole !== null) {
         addRows(code, file, whole, threads, placed);
-        addChangeNavigation(whole, code, clip, main);
+        addChangeNavigation(whole, code, section, main);
       } else {
         const gap = (newStart, end, oldStart, label = '') => {
           const band = el('div', `hunk-row ${viewMode()}`);
