@@ -1352,17 +1352,13 @@ button.primary {
   gap: 8px;
 }
 
-.diff-clip.has-change-ruler {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 10px;
-  overflow: visible;
-}
-
 .change-ruler {
   position: fixed;
-  top: 100px;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
   width: 10px;
-  height: calc(100dvh - 120px);
   background: var(--muted);
 }
 
@@ -1385,12 +1381,17 @@ button.primary {
   background: var(--attention-fg);
 }
 
-@media (max-width: 767px) {
-  .diff-clip.has-change-ruler {
-    display: block;
-    overflow: hidden;
+@media (min-width: 768px) {
+  .toolbar:has(~ .layout .change-ruler) {
+    padding-right: 16px;
   }
 
+  .toolbar:has(~ .layout .change-ruler) .action-menu {
+    right: 16px;
+  }
+}
+
+@media (max-width: 767px) {
   .change-ruler {
     display: none;
   }
