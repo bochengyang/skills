@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/bochengyang/skills/compare/hunkboard-v0.1.6...hunkboard-v0.1.7) (2026-12-24)
+
+
+### Bug Fixes
+
+* **viewer:** match change ruler to the scrollbar ([#12](https://github.com/bochengyang/skills/issues/12)) ([fa65c46](https://github.com/bochengyang/skills/commit/fa65c46b5f2310a845450e13fa8fe49f362f5550))
+
 ## [0.1.6](https://github.com/bochengyang/skills/compare/hunkboard-v0.1.5...hunkboard-v0.1.6) (2026-12-04)
 
 
